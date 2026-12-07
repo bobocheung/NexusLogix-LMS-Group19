@@ -2,171 +2,171 @@
 
 **Logistics Management System · Software Engineering Group Project**
 
-這是一個依照 Group 19 presentation 內容製作的可操作原型：把簡報中的 **三個功能支柱、四個主要 actor、多層架構、非功能需求及測試策略** 落成一個可以在瀏覽器直接操作的 app。
+This is a working prototype built from the Group 19 presentation. It turns the three functional pillars, four primary actors, layered architecture, non-functional requirements, and test strategy into an app you can operate directly in a browser.
 
-- **Order Management** — 下單、追蹤、條碼 / QR 掃描、自動通知、POD 及收據
-- **Inventory & Warehouse** — 以距離、庫存及容量共同決定的自動倉庫分配
-- **Transportation** — GPS 路線、智能派車、司機 app、成本管理
-- **RBAC** — Operations Admin、Dispatcher、Warehouse Manager、Driver、Customer 五個角色
-- **Architecture page** — 將 presentation 的 layered architecture、integrations、NFR 及 validation matrix 直接呈現
+- **Order Management** — place orders, track shipments, scan barcodes / QR codes, send automatic notifications, and capture POD and receipts
+- **Inventory & Warehouse** — automatic warehouse allocation based on distance, stock, and capacity
+- **Transportation** — GPS routes, smart dispatch, a driver app, and cost management
+- **RBAC** — five roles: Operations Admin, Dispatcher, Warehouse Manager, Driver, and Customer
+- **Architecture page** — the presentation’s layered architecture, integrations, NFRs, and validation matrix, shown in the app
 
-> 這是一個 **front-end prototype**。訂單、庫存、GPS、SMS / email、支付及相機掃描均為模擬資料；不需要後端、資料庫或第三方帳號。所有資料存在瀏覽器 `localStorage`，可用左邊欄 **Reset demo data** 還原。
+> This is a **front-end prototype**. Orders, inventory, GPS, SMS / email, payments, and camera scanning are all simulated. No backend, database, or third-party account is required. All data lives in the browser `localStorage` and can be restored with **Reset demo data** in the sidebar.
 
-Presentation 的三個 objectives 都有對應的互動路徑：
+Each of the presentation’s three objectives has a matching interactive path:
 
 1. **Automate order tracking** → status timeline + automatic SMS/email records + customer self-service.
 2. **Optimize allocation and transport** → stock/capacity-aware hub selection + smart dispatch + 2-opt route optimisation.
-3. **Deliver real-time visibility** → customer portal, driver app, dispatcher board and GPS map.
+3. **Deliver real-time visibility** → customer portal, driver app, dispatcher board, and GPS map.
 
 ![Operations overview](screenshots/dashboard.png)
 
 ---
 
-## 1. 快速開始
+## 1. Quick start
 
-1. 解壓縮 `NexusLogix-LMS-Group19.zip`。
-2. 雙擊 **`logistics-lms-app/index.html`**（建議用最新版 Chrome / Edge）。
-3. 以左邊欄操作；不需要安裝任何套件，也不需要啟動 server。
+1. Unzip `NexusLogix-LMS-Group19.zip`.
+2. Double-click **`logistics-lms-app/index.html`** (latest Chrome or Edge recommended).
+3. Use the sidebar to navigate. No packages to install and no server to start.
 
-小提示：
+Tips:
 
-- **切換角色**：top bar 的 **View as** 可即時切換 Operations Admin、Dispatcher、Warehouse Manager、Driver、Customer。左邊欄會依角色隱藏沒有權限的 workspace。
-- **掃描相機**：按 `Scan parcel` 會嘗試使用裝置相機；沒有相機、拒絕權限或 `file://` 被限制時，會自動使用 demo 掃描（可輸入 / 點選示例單號）。
-- **資料保存**：重新整理不會清空；`Reset demo data` 回到最初 15 張訂單及 65 個 hub SKU 庫存。
-- **相機建議**：如需用真實鏡頭，請用 localhost / HTTPS 開啟；demo 模式在任何環境都可運作。
+- **Switch roles**: use **View as** in the top bar to switch instantly between Operations Admin, Dispatcher, Warehouse Manager, Driver, and Customer. The sidebar hides workspaces the current role cannot access.
+- **Camera scan**: **Scan parcel** tries to use the device camera. If there is no camera, permission is denied, or `file://` is restricted, the app falls back to a demo scan (type or pick a sample tracking number).
+- **Persistence**: a refresh does not clear data. **Reset demo data** restores the original 15 orders and 65 hub SKU stock positions.
+- **Real camera**: open the app over localhost or HTTPS if you want the device camera. Demo mode works in any environment.
 
 ---
 
-## 2. 五個角色與 RBAC
+## 2. Five roles and RBAC
 
-Top bar **View as** 會同時切換：
+**View as** in the top bar switches all of the following at once:
 
-- 首頁 workspace
-- 左邊欄可見的 modules
-- 操作按鈕及 role-aware 的 exception / audit 存取
+- the home workspace
+- the modules shown in the sidebar
+- action buttons and role-aware exception / audit access
 
-| Role | Demo persona | Default workspace | 可見 modules |
+| Role | Demo persona | Default workspace | Visible modules |
 |---|---|---|---|
-| **Operations Admin** | Alex Wong | Overview | 全部（包括 System architecture） |
-| **Dispatcher** | Karen Lee | Dispatch board | Overview、Orders、Dispatch、Exceptions、Audit |
-| **Warehouse Manager** | Ming Kwok | Warehouse | Orders、Warehouse、Exceptions、Documents、Audit |
-| **Driver** | Yip Long | Driver app | Driver app、Exceptions |
+| **Operations Admin** | Alex Wong | Overview | All (including System architecture) |
+| **Dispatcher** | Karen Lee | Dispatch board | Overview, Orders, Dispatch, Exceptions, Audit |
+| **Warehouse Manager** | Ming Kwok | Warehouse | Orders, Warehouse, Exceptions, Documents, Audit |
+| **Driver** | Yip Long | Driver app | Driver app, Exceptions |
 | **Customer** | Chan Ka-yan | Customer portal | Customer portal |
 
 ![Customer portal](screenshots/portal.png)
 
-RBAC 不只是視覺效果：
+RBAC is more than a visual filter:
 
-- `navigate()` 會阻止角色進入沒有權限的 view。
-- Customer 在 portal 按 `Book a delivery` 會建立一張 customer booking，而不是 supplier order。
-- System architecture 頁的 **Role-based access matrix** 顯示每個 use case 對應哪個 actor；Admin 才能進入該頁。
+- `navigate()` blocks a role from opening a view it is not allowed to use.
+- When a customer clicks **Book a delivery** in the portal, the app creates a customer booking, not a supplier order.
+- The **Role-based access matrix** on the System architecture page maps each use case to an actor. Only Admin can open that page.
 
-> 對應 presentation：Use case diagram 的 Customer / Warehouse Manager / Dispatcher / Driver，以及 non-functional requirement「Role-based access control」。
+> Maps to the presentation: the Customer / Warehouse Manager / Dispatcher / Driver use-case diagram, and the non-functional requirement “Role-based access control”.
 
 ---
 
-## 3. Presentation 需求 → App 實作
+## 3. Presentation requirements → app implementation
 
-| Presentation 內容 | App 位置 | 實作 |
+| Presentation item | Where in the app | Implementation |
 |---|---|---|
-| Place and track orders in real time | Orders / Supplier portal / Customer portal | 建單、狀態 timeline、ETA、地圖、通知記錄 |
-| Automatic warehouse allocation based on **distance, stock and capacity** | Warehouse / allocation engine | score = distance + capacity penalty + stock check；庫存足夠才可分配，分配時即時扣減 |
-| Barcode / QR scanning for check-in and delivery | Orders / Driver app → Scan | 相機預覽（如有）+ demo 掃描；warehouse check-in / handover |
-| Dynamic route planning and driver assignment | Dispatch board | Smart dispatch、nearest-neighbour + 2-opt、route plan、start route |
-| Automated SMS / Email notifications | Customer portal / Alerts panel / Audit | 每個 status change 自動產生 SMS + email 記錄；per-order 開關 |
-| Exception handling for failed delivery / damaged items | Exceptions | Reported → Triage → Resolution → Closed；可 redeliver / replacement / return |
-| Electronic POD and receipt management | Documents / Driver app / Order drawer | Canvas 簽名 POD、自動 receipt、圖片 / PDF 上傳、下載 |
-| Customer / Supplier / Driver portals | Customer portal / Supplier portal / Driver app | 三個 actor-facing surface |
-| Layered architecture & integrations | System architecture | Presentation / Application services / Data & audit；GPS、Notification、Payment、Route optimizer、Maps |
-| Non-functional requirements | System architecture | Query latency、availability、RBAC、encryption、data consistency、audit completeness |
-| Validation strategy | System architecture | Tracking、Capacity、Routing、Exceptions、Audit 的測試範圍及 coverage |
-| Incremental Scrum | README / demo narrative | 以可運作的 increment 展示；功能按 module 分層 |
+| Place and track orders in real time | Orders / Supplier portal / Customer portal | Create orders, status timeline, ETA, map, notification log |
+| Automatic warehouse allocation based on **distance, stock and capacity** | Warehouse / allocation engine | score = distance + capacity penalty + stock check; allocation only when stock is sufficient, with an immediate stock deduction |
+| Barcode / QR scanning for check-in and delivery | Orders / Driver app → Scan | Camera preview (when available) + demo scan; warehouse check-in / handover |
+| Dynamic route planning and driver assignment | Dispatch board | Smart dispatch, nearest-neighbour + 2-opt, route plan, start route |
+| Automated SMS / Email notifications | Customer portal / Alerts panel / Audit | Every status change writes SMS + email records; per-order toggle |
+| Exception handling for failed delivery / damaged items | Exceptions | Reported → Triage → Resolution → Closed; redeliver / replacement / return |
+| Electronic POD and receipt management | Documents / Driver app / Order drawer | Canvas signature POD, automatic receipt, image / PDF upload, download |
+| Customer / Supplier / Driver portals | Customer portal / Supplier portal / Driver app | Three actor-facing surfaces |
+| Layered architecture & integrations | System architecture | Presentation / Application services / Data & audit; GPS, Notification, Payment, Route optimizer, Maps |
+| Non-functional requirements | System architecture | Query latency, availability, RBAC, encryption, data consistency, audit completeness |
+| Validation strategy | System architecture | Test scope and coverage for Tracking, Capacity, Routing, Exceptions, Audit |
+| Incremental Scrum | README / demo narrative | Shown as a working increment; features grouped by module |
 
 ---
 
-## 4. 建議 Demo 流程（約 8–10 分鐘）
+## 4. Suggested demo flow (about 8–10 minutes)
 
-### Step 1 — Admin：control tower
+### Step 1 — Admin: control tower
 
-以 **Operations Admin** 登入（預設）。
+Start as **Operations Admin** (the default).
 
-- 看 5 個 hubs、6 部車、9 張 active shipments。
-- KPI：active shipments、on-time delivery、automated alerts、cost saved。
-- 右下自動通知 feed；左邊 **System architecture** 可稍後展示。
+- Review 5 hubs, 6 vehicles, and 9 active shipments.
+- KPIs: active shipments, on-time delivery, automated alerts, cost saved.
+- Automatic notification feed at the bottom right. **System architecture** in the sidebar can be shown later.
 
-### Step 2 — 切換 Warehouse Manager：庫存 + 容量分配
+### Step 2 — Switch to Warehouse Manager: stock + capacity allocation
 
-Top bar → **View as → Warehouse Manager**。
+Top bar → **View as → Warehouse Manager**.
 
-- 看 **Stock & capacity-aware allocation**：allocation queue 顯示 `SL-24091` 的 SKU、best hub、stock、slots。
-- 下方 **Inventory watchlist** 顯示 5 個 low-stock SKU；按 **Reorder** 會補貨並寫入 audit。
-- **Network capacity** 加入 Stock watch 欄；Kowloon Bay 的 DOC-8001 刻意設為 0，示範 stock-out。
-- 按 **Allocate** / **Allocate automatically**：只有庫存足夠的 hub 會被選中，選中後即時扣 stock。
+- Open **Stock & capacity-aware allocation**. The allocation queue shows the SKU, best hub, stock, and slots for `SL-24091`.
+- The **Inventory watchlist** below lists 5 low-stock SKUs. **Reorder** restocks a SKU and writes an audit event.
+- **Network capacity** includes a Stock watch column. Kowloon Bay’s DOC-8001 is set to 0 on purpose to show a stock-out.
+- **Allocate** / **Allocate automatically** only selects hubs with enough stock, then deducts stock immediately.
 
-### Step 3 — Customer：自助下單 + 追蹤
+### Step 3 — Customer: self-service booking + tracking
 
-Top bar → **View as → Customer**。
+Top bar → **View as → Customer**.
 
-- Customer portal 只顯示 customer workspace（RBAC）。
-- 在 hero 按 **Book a delivery**：填寫 product / SKU、quantity、district；supplier 欄會隱藏，改由 allocation engine 決定 fulfilment。
-- 提交後：自動分配、扣庫存、顯示在 portal，並收到 SMS / email 記錄。
-- 可切換 shipment、看 timeline、地圖、POD / receipt、toggle notification、Report an issue。
+- The customer portal shows only the customer workspace (RBAC).
+- In the hero, click **Book a delivery**: enter product / SKU, quantity, and district. The supplier field is hidden; the allocation engine chooses fulfilment.
+- After submit: automatic allocation, stock deduction, the shipment appears in the portal, and SMS / email records are created.
+- Switch shipments, review the timeline, map, POD / receipt, toggle notifications, or **Report an issue**.
 
-### Step 4 — Driver：next stop + POD
+### Step 4 — Driver: next stop + POD
 
-Top bar → **View as → Driver**。
+Top bar → **View as → Driver**.
 
 ![Driver app](screenshots/driver.png)
 
-- Driver app 顯示 **V-04 / Yip Long** 的 route、next stop、stop manifest、live map、shift summary。
-- 按 **Confirm delivery** → 簽名 → **Save proof of delivery**：
-  - 訂單變成 Delivered；
-  - 自動生成 POD + shipping receipt；
-  - 客戶收到通知；
-  - Driver manifest 及 progress 即時更新。
-- **Navigate** / **Issue** / **Call dispatch** 均可操作。
+- The driver app shows the route for **V-04 / Yip Long**, the next stop, stop manifest, live map, and shift summary.
+- Click **Confirm delivery** → sign → **Save proof of delivery**:
+  - the order becomes Delivered;
+  - a POD and a shipping receipt are generated;
+  - the customer is notified;
+  - the driver manifest and progress update immediately.
+- **Navigate**, **Issue**, and **Call dispatch** are all interactive.
 
-### Step 5 — Dispatcher：smart dispatch + route optimisation
+### Step 5 — Dispatcher: smart dispatch + route optimisation
 
-Top bar → **View as → Dispatcher**。
+Top bar → **View as → Dispatcher**.
 
-- **Smart dispatch** 將未派車 shipment 分配給合適車輛。
-- **Optimise routes** 以 2-opt 改善路線；toast 顯示節省 km / HK$。
-- 右邊 route plan 可切換 `V-01`–`V-06`，查看逐站 ETA、fuel、driver time、tolls、cost per stop。
+- **Smart dispatch** assigns unassigned shipments to suitable vehicles.
+- **Optimise routes** improves routes with 2-opt; a toast shows km / HK$ saved.
+- The route plan on the right switches between `V-01`–`V-06` and shows per-stop ETA, fuel, driver time, tolls, and cost per stop.
 
 ### Step 6 — Exception workflow
 
-切回 Admin 或 Warehouse / Dispatcher：
+Switch back to Admin, Warehouse, or Dispatcher:
 
-- **Exceptions → EX-1043**：Start triage → Set resolution（redeliver / replacement / return）→ Close case。
-- 客戶收到通知；訂單 ETA / status / vehicle 自動更新；Audit 記錄整個流程。
-- `EX-1042` 是 damaged-item 示例；`EX-1041` 是已完成的 address-issue 示例。
+- **Exceptions → EX-1043**: Start triage → Set resolution (redeliver / replacement / return) → Close case.
+- The customer is notified; order ETA / status / vehicle update automatically; Audit records the full flow.
+- `EX-1042` is the damaged-item example; `EX-1041` is a closed address-issue example.
 
 ### Step 7 — System architecture / validation
 
-以 **Admin → System architecture**：
+As **Admin → System architecture**:
 
 ![System architecture](screenshots/system.png)
 
-- 三層架構 + 五個 external services。
-- NFR cards：query < 2s、availability、RBAC、AES-256、data consistency、audit completeness。
-- Role access matrix 對應 use case / actor。
-- Validation coverage：Tracking、Capacity、Routing、Exceptions、Audit。
-- 注意：NFR 數字是示範用 telemetry，不是 production measurement。
+- Three layers plus five external services.
+- NFR cards: query < 2s, availability, RBAC, AES-256, data consistency, audit completeness.
+- Role access matrix mapped to use cases / actors.
+- Validation coverage: Tracking, Capacity, Routing, Exceptions, Audit.
+- NFR figures are demo telemetry, not production measurements.
 
-### Step 8 — Audit trail / 文件
+### Step 8 — Audit trail / documents
 
-- **Audit trail**：搜尋 `allocation`、`notification`、`exception`；Export CSV。
-- **Documents**：預覽 POD / receipt、上傳新文件、下載。
-- **Orders**：所有 shipment 的狀態、route、ETA、POD / alerts；按 row 打開 drawer。
+- **Audit trail**: search `allocation`, `notification`, or `exception`; export CSV.
+- **Documents**: preview POD / receipt, upload a new document, download.
+- **Orders**: status, route, ETA, POD / alerts for every shipment; click a row to open the drawer.
 
 ---
 
-## 5. 核心邏輯
+## 5. Core logic
 
 ### 5.1 Stock + capacity + proximity allocation
 
-每張未分配訂單會為每個 hub 計算：
+Each unallocated order is scored against every hub:
 
 ```text
 score = distance(km)
@@ -178,18 +178,18 @@ eligible = free_slots > 0
         && stock >= order.qty
 ```
 
-- 選擇 score 最低的 eligible hub。
-- 分配成功即 `stock -= qty`，避免同一 SKU 被 double-sell。
-- 如果所有 hub 都不夠 stock / capacity，訂單保持 `Pending`。
-- Return resolution 會把 stock 加回原 hub。
-- Reorder 會增加 stock 並記錄 audit。
+- The eligible hub with the lowest score is selected.
+- On success, `stock -= qty`, so the same SKU cannot be double-sold.
+- If no hub has enough stock or capacity, the order stays `Pending`.
+- A return resolution adds stock back to the original hub.
+- Reorder increases stock and writes an audit event.
 
 ### 5.2 Route optimisation
 
-- **Smart dispatch**：按 home hub、free stops、weight capacity、load ratio 分配 shipment。
-- **Route plan**：nearest-neighbour 建初始路線，再用 2-opt 反覆改善。
-- **Costs**：fuel / energy = distance × vehicle fuel cost；driver time = (distance / 32 km/h + stops × 6 min) × labour rate；再加 tolls。
-- **Savings**：優化前後距離差 × (fuelCost + labourRate / 32) 累加到 `costSaved`，並寫入 audit。
+- **Smart dispatch**: assigns shipments by home hub, free stops, weight capacity, and load ratio.
+- **Route plan**: builds an initial route with nearest-neighbour, then improves it with 2-opt.
+- **Costs**: fuel / energy = distance × vehicle fuel cost; driver time = (distance / 32 km/h + stops × 6 min) × labour rate; plus tolls.
+- **Savings**: the distance difference before and after optimisation × (fuelCost + labourRate / 32) is added to `costSaved` and written to the audit log.
 
 ### 5.3 Event-driven notifications + audit
 
@@ -202,7 +202,7 @@ Status change
   → same event reflected in Customer portal / Driver app
 ```
 
-Audit 亦記錄：order created、auto-allocation（hub / distance / utilisation / stock / score）、barcode scan、document upload、exception report / triage / resolution / close、reorder、route optimisation、role-visible user action。
+Audit also records: order created, auto-allocation (hub / distance / utilisation / stock / score), barcode scan, document upload, exception report / triage / resolution / close, reorder, route optimisation, and role-visible user actions.
 
 ### 5.4 Exception workflow
 
@@ -210,13 +210,13 @@ Audit 亦記錄：order created、auto-allocation（hub / distance / utilisation
 Reported → Triage → Resolution → Closed
 ```
 
-Resolution options：redeliver next business day、dispatch replacement、return to warehouse。關閉個案會更新 shipment 狀態 / ETA、重新派車（如適用）、通知客戶及寫入 audit。
+Resolution options: redeliver next business day, dispatch a replacement, or return to warehouse. Closing a case updates shipment status / ETA, reassigns a vehicle when applicable, notifies the customer, and writes an audit event.
 
 ---
 
-## 6. Architecture & Non-functional Requirements
+## 6. Architecture and non-functional requirements
 
-System page 依 presentation slide 14–18 呈現：
+The System page follows presentation slides 14–18:
 
 ```text
 Presentation       Customer Portal · Dispatcher Dashboard · Driver App
@@ -226,37 +226,37 @@ External           GPS Service · Notification Service · Payment Gateway
                    Route Optimizer · Maps Tiles
 ```
 
-- **Production target**：React.js、React Native、Node.js / Express、PostgreSQL、MongoDB、Google Maps、Twilio / SendGrid、Stripe。
-- **Prototype**：single-page HTML/CSS/JavaScript；以 local services 模擬 API、資料庫、通知、GPS 及 payment capture。這樣可以離線展示，不需要 setup。
-- NFR cards 及 validation coverage 是 demo 用的示意數字；production 需要真實 monitoring / test evidence。
+- **Production target**: React.js, React Native, Node.js / Express, PostgreSQL, MongoDB, Google Maps, Twilio / SendGrid, Stripe.
+- **Prototype**: a single-page HTML/CSS/JavaScript app. Local services stand in for the API, database, notifications, GPS, and payment capture, so the demo runs offline with no setup.
+- NFR cards and validation coverage are illustrative demo figures. Production needs real monitoring and test evidence.
 
 ---
 
-## 7. Seed Data
+## 7. Seed data
 
-| 資料 | 數量 |
+| Data | Count |
 |---|---|
-| Hubs | 5（Kwai Chung、Sha Tin、Kowloon Bay、Fanling、Aberdeen） |
-| Vehicles | 6（truck、EV van、cargo bike） |
+| Hubs | 5 (Kwai Chung, Sha Tin, Kowloon Bay, Fanling, Aberdeen) |
+| Vehicles | 6 (truck, EV van, cargo bike) |
 | Products / SKUs | 13 |
-| Inventory positions | 65（5 hubs × 13 SKUs） |
-| Orders | 15 seeded + 可在 demo 新增 |
-| Low-stock SKUs | 5（包括 1 個 stock-out） |
-| Open exceptions | 2（failed delivery、damaged item） |
-| Closed exception | 1（address issue） |
+| Inventory positions | 65 (5 hubs × 13 SKUs) |
+| Orders | 15 seeded + more can be created in the demo |
+| Low-stock SKUs | 5 (including 1 stock-out) |
+| Open exceptions | 2 (failed delivery, damaged item) |
+| Closed exception | 1 (address issue) |
 | Documents | 3 PODs + 3 receipts |
 
-方便示範的單號：
+Tracking numbers that are useful in a demo:
 
-- `SL-24091` — pending，適合 allocation / warehouse check-in
-- `SL-24081` — out for delivery，適合 handover + signature + POD
+- `SL-24091` — pending; good for allocation / warehouse check-in
+- `SL-24081` — out for delivery; good for handover + signature + POD
 - `SL-24094` — failed delivery exception
 - `SL-24084` — damaged item exception
-- `SL-24083` / `SL-24089` / `SL-24095` — delivered，已有 POD / receipt
+- `SL-24083` / `SL-24089` / `SL-24095` — delivered, with POD / receipt already on file
 
 ---
 
-## 8. 檔案結構
+## 8. File structure
 
 ```text
 logistics-lms-app/
@@ -273,12 +273,12 @@ logistics-lms-app/
     └── dispatch.png
 ```
 
-主要資料結構：
+Main data structures:
 
-- `DB.orders` — order、shipment status、SKU / qty、payment、timeline、POD
+- `DB.orders` — order, shipment status, SKU / qty, payment, timeline, POD
 - `DB.inventory` — hub × SKU quantity / reorder point
 - `DB.warehouses` — capacity / utilisation
-- `DB.vehicles` / `DB.drivers`（driver 存在 vehicle record）
+- `DB.vehicles` / `DB.drivers` (the driver lives on the vehicle record)
 - `DB.exceptions`
 - `DB.alerts`
 - `DB.audit`
@@ -286,26 +286,26 @@ logistics-lms-app/
 
 ---
 
-## 9. 已知限制（Demo 範圍）
+## 9. Known limitations (demo scope)
 
-- 沒有真實 backend、login、database、GPS 裝置或 payment gateway。
-- SMS / email 只是介面上的通知記錄，不會真正發送。
-- 相機掃描展示相機預覽與掃描流程；真正 barcode / QR 解碼需要 `BarcodeDetector` 或 ZXing 等 library。
-- NFR 數字及 validation coverage 是示範數據，不是正式 test report。
-- customer / supplier / driver 的資料隔離是 demo 級別；production 需要 server-side authorization 及 tenant isolation。
-- 所有資料只保存在同一瀏覽器的 `localStorage`；`Reset demo data` 可還原。
-- 原型以單頁 vanilla JS 實作，方便離線展示；正式版可按 presentation 的 React / Node / PostgreSQL / MongoDB 架構拆分。
+- There is no real backend, login, database, GPS device, or payment gateway.
+- SMS / email entries are on-screen notification records. Nothing is actually sent.
+- Camera scanning shows a camera preview and the scan flow. Real barcode / QR decoding needs a library such as `BarcodeDetector` or ZXing.
+- NFR figures and validation coverage are demo data, not a formal test report.
+- Isolation between customer, supplier, and driver data is demo-level. Production needs server-side authorization and tenant isolation.
+- All data is stored in `localStorage` for this browser only. **Reset demo data** restores the seed set.
+- The prototype is a single-page vanilla JS app so it can be shown offline. A production build can be split along the presentation stack: React / Node / PostgreSQL / MongoDB.
 
 ---
 
-## 10. 備註
+## 10. Notes
 
-這個 app 的目的，是把 Group 19 presentation 的抽象內容變成可以點擊、可以觀察的系統：
+The app exists so the abstract content of the Group 19 presentation can be clicked and observed:
 
-- 看得到 **use cases** 由哪個角色操作；
-- 看得到 **stock + capacity-aware allocation**；
-- 看得到 **dispatch / driver / customer** 之間的事件流；
-- 看得到 **exception recovery** 及 **audit completeness**；
-- 看得到 **layered architecture / NFR / validation** 如何對應 demo。
+- which role performs each **use case**;
+- **stock + capacity-aware allocation** in action;
+- the event flow between **dispatch / driver / customer**;
+- **exception recovery** and **audit completeness**;
+- how **layered architecture / NFR / validation** map onto the demo.
 
-建議先以 **Operations Admin** 看 overview，再按第 4 節切換角色示範。
+Start as **Operations Admin** on the overview, then follow section 4 and switch roles as you go.
